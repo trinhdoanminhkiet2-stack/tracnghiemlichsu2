@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Trắc nghiệm Sử 11 - Đúng/Sai 4 ý</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .quiz-card {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .quiz-header {
+            background: #1e3c72;
+            color: white;
+            padding: 18px 24px;
+            text-align: center;
+        }
+        .quiz-header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+        .quiz-header p {
+            margin: 6px 0 0;
+            opacity: 0.8;
+            font-size: 0.85rem;
+        }
+        .quiz-body {
+            padding: 28px 28px 20px;
+            min-height: 450px;
+        }
+        .counter {
+            background: #e9ecef;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+        .question-text {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #0a2b44;
+            margin-bottom: 28px;
+            line-height: 1.4;
+            border-left: 5px solid #f39c12;
+            padding-left: 18px;
+        }
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-btn:hover:not(.disabled-opt) {
+            background: #eef2ff;
+            border-color: #3b82f6;
+        }
+        .option-btn.disabled-opt {
+            opacity: 0.7;
+            cursor: default;
+            background: #e9ecef;
+        }
+        .prefix {
+            font-weight: 800;
+            background: #e2e8f0;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+        }
+        .tf-group {
+            background: #fef9e6;
+            border-radius: 28px;
+            border: 1px solid #ffe5b4;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .tf-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid #ffe0a3;
+            flex-wrap: wrap;
+        }
+        .tf-item:last-child {
+            border-bottom: none;
+        }
+        .tf-letter {
+            font-weight: 700;
+            min-width: 30px;
+            font-size: 1rem;
+        }
+        .tf-statement {
+            flex: 2;
+            font-size: 0.98rem;
+            line-height: 1.35;
+        }
+        .tf-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .tf-true-btn, .tf-false-btn {
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.1s;
+        }
+        .tf-true-btn {
+            background: #d4edda;
+            color: #155724;
+        }
+        .tf-true-btn:hover:not(:disabled) {
+            background: #28a745;
+            color: white;
+        }
+        .tf-false-btn {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .tf-false-btn:hover:not(:disabled) {
+            background: #dc3545;
+            color: white;
+        }
+        .tf-true-btn:disabled, .tf-false-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .tf-status {
+            margin-left: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            min-width: 60px;
+        }
+        .tf-status.correct {
+            color: #2e7d32;
+        }
+        .tf-status.wrong {
+            color: #c0392b;
+        }
+        .wrong-feedback {
+            color: #c0392b;
+            font-size: 0.8rem;
+            margin-left: 8px;
+        }
+        .feedback-msg {
+            padding: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .footer-note {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+            border-top: 1px solid #ddd;
+        }
+        .restart-btn {
+            background: #1e3c72;
+            border: none;
+            color: white;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .progress-info {
+            font-size: 0.8rem;
+            color: #2c3e66;
+            margin-top: 10px;
+            text-align: center;
+        }
+        @media (max-width: 650px) {
+            .tf-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .tf-buttons {
+                margin-left: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-card" id="quizApp">
+    <div class="quiz-header">
+        <h1>📜 LỊCH SỬ 11 - KHTN</h1>
+        <p>✅ Trắc nghiệm: chọn đáp án → đúng tự động sang câu tiếp | ❌ Sai: báo lỗi, chọn lại</p>
+        <p>📌 Đúng/Sai: mỗi ý có nút Đ/S, trả lời đúng từng ý → sau 4 ý đúng sẽ sang câu tiếp</p>
+    </div>
+    <div class="quiz-body" id="dynamicContent">
+        <div style="text-align:center; padding: 40px;">Đang tải câu hỏi...</div>
+    </div>
+    <div class="footer-note">
+        🔀 Câu hỏi trộn ngẫu nhiên. Phần Đúng/Sai xáo thứ tự 4 ý mỗi câu.
+    </div>
+</div>
+
+<script>
+    // ==================== DỮ LIỆU CÂU HỎI ====================
+    // Phần 1: 40 câu trắc nghiệm (mcq) - đã sửa câu 6 và câu 16 theo yêu cầu
+    const mcqList = [
+        { text: "Ngô Quyền đã sử dụng cách đánh nào để giành chiến thắng trong trận Bạch Đằng năm 938?", options: ["Đánh nhanh, thắng nhanh", "Đóng cực ngầm, lợi dụng thủy triều", "Dùng hỏa công đốt thuyền giặc", "Bao vây, cắt đường tiếp tế"], correct: 1 },
+        { text: "Chiến thắng Bạch Đằng năm 938 có ý nghĩa lịch sử trọng đại nhất là gì?", options: ["Mở ra thời kỳ phát triển của nhà Ngô", "Chấm dứt hơn 1000 năm Bắc thuộc", "Thể hiện lòng yêu nước của nhân dân", "Đánh bại quân Nam Hán xâm lược"], correct: 1 },
+        { text: "Lý Thường Kiệt xây dựng phòng tuyến chống quân Tống lần thứ hai ở đâu?", options: ["Sông Bạch Đằng", "Sông Như Nguyệt", "Sông Hồng", "Sông Mã"], correct: 1 },
+        { text: "Trong ba lần kháng chiến chống Mông – Nguyên, nhà Trần đã thực hiện kế sách gì?", options: ["Phòng thủ tại chỗ", "Đánh nhanh, thắng nhanh", "Vườn không nhà trống", "Dùng chiến tranh du kích"], correct: 2 },
+        { text: "Chiến thắng nào đã đánh tan 5 vạn quân Xiêm xâm lược năm 1785?", options: ["Ngọc Hồi – Đống Đa", "Chí Lăng – Xương Giang", "Rạch Gầm – Xoài Mút", "Tốt Động – Chúc Động"], correct: 2 },
+        { text: "Vua Quang Trung lên ngôi vào thời điểm nào trước khi đại phá quân Thanh?", options: ["Năm 1785", "Năm 1788", "Năm 1789", "Năm 1786"], correct: 2 }, // Đã sửa thành 1789
+        { text: "Ai là người lãnh đạo cuộc kháng chiến chống Tống năm 981?", options: ["Ngô Quyền", "Lý Thường Kiệt", "Lê Hoàn", "Trần Hưng Đạo"], correct: 2 },
+        { text: "Hội nghị nào thể hiện tinh thần quyết chiến của nhà Trần trước cuộc xâm lược lần thứ hai của quân Nguyên?", options: ["Hội nghị Bình Than", "Hội nghị Diên Hồng", "Hội nghị Lam Sơn", "Hội nghị Đông Quan"], correct: 1 },
+        { text: "Trận đánh quyết định thắng lợi của nghĩa quân Tây Sơn trước quân Xiêm diễn ra trên địa bàn nào?", options: ["Sông Bạch Đằng", "Sông Như Nguyệt", "Sông Tiền (Rạch Gầm – Xoài Mút)", "Sông Hồng"], correct: 2 },
+        { text: "Chiến thắng nào của quân dân nhà Trần đã tiêu diệt đoàn thuyền lương của quân Nguyên năm 1288?", options: ["Trận Chương Dương", "Trận Hàm Tử", "Trận Bạch Đằng", "Trận Đông Bộ Đầu"], correct: 2 },
+        { text: "Sự khác biệt cơ bản về cách đánh trong trận Bạch Đằng (938) và trận Bạch Đằng (1288) là gì?", options: ["Một bên là quân Nam Hán, một bên là quân Nguyên", "Ngô Quyền dùng cọc gỗ, Trần Hưng Đạo dùng cọc sắt", "Cả hai đều dùng cọc ngầm nhưng cách bố trí có khác", "Ngô Quyền dùng cọc ngầm, Trần Hưng Đạo dùng cọc kết hợp phục binh"], correct: 3 },
+        { text: "Lý do chính khiến nhà Trần thực hiện kế sách 'vườn không nhà trống' trong ba lần kháng chiến chống Mông – Nguyên là gì?", options: ["Để bảo toàn lực lượng, tránh thế mạnh của địch", "Để tập trung lực lượng phản công ngay từ đầu", "Để kéo dài thời gian, chờ viện binh", "Để tránh thiệt hại cho nhân dân"], correct: 0 },
+        { text: "Nếu không thực hiện kế sách của Nguyễn Chích (1424) thì nghĩa quân Lam Sơn sẽ gặp khó khăn lớn nhất là gì?", options: ["Thiếu lương thực trầm trọng", "Không thể mở rộng địa bàn", "Bị quân Minh bao vây, tiêu diệt", "Không liên kết được với các lực lượng khác"], correct: 2 },
+        { text: "Tại sao Nguyễn Huệ chọn khúc sông Rạch Gầm – Xoài Mút làm trận địa quyết chiến với quân Xiêm?", options: ["Vì đó là nơi hẹp nhất, phù hợp bố trí mai phục", "Vì địa hình hai bờ sông thuận lợi cho bố trí phục binh", "Vì có thể sử dụng hỏa công hiệu quả", "Vì đây là cửa ngõ vào Gia Định"], correct: 1 },
+        { text: "Yếu tố quan trọng nhất tạo nên thắng lợi của cuộc khởi nghĩa Lam Sơn là gì?", options: ["Sự lãnh đạo tài tình của Lê Lợi và Nguyễn Trãi", "Sự ủng hộ của nhân dân cả nước", "Đường lối chiến lược đúng đắn, lấy dân làm gốc", "Sự chỉ huy quân sự xuất sắc của Lê Lợi"], correct: 2 },
+        { text: "Nguyên nhân sâu xa quyết định thất bại của quân Mông – Nguyên? Yếu tố nào mang tính quyết định nhất?", options: ["Thiếu lương thực trầm trọng", "Địa hình không phù hợp kỵ binh", "Tinh thần quyết chiến, ý chí độc lập của toàn dân tộc", "Đường lối kháng chiến đúng đắn, sáng tạo của nhà Trần"], correct: 3 }, // Đã sửa thành D
+        { text: "Điểm tương đồng nổi bật trong nghệ thuật quân sự trận Rạch Gầm – Xoài Mút và Ngọc Hồi – Đống Đa?", options: ["Hỏa công", "Chủ động tấn công", "Tận dụng địa hình tự nhiên để bố trí trận địa", "Thanh trừ gian tế"], correct: 2 },
+        { text: "Quy luật lịch sử từ thất bại các đế quốc xâm lược Việt Nam?", options: ["Mọi kẻ thù xâm lược đều thất bại", "Không thể xâm lược một dân tộc có tinh thần yêu nước và truyền thống đấu tranh bền bỉ", "Việt Nam có vị trí địa lý thuận lợi", "Các đội quân xâm lược đều gặp khó khăn hậu cần"], correct: 1 },
+        { text: "Điểm khác biệt cốt lõi về đối tượng kháng chiến giữa chống Xiêm (1785) và chống Thanh (1789)?", options: ["Một cuộc chiến chống ngoại xâm thuần túy, một cuộc chiến vừa chống ngoại xâm vừa nội chiến", "Một bên quân Xiêm, một bên quân Thanh", "Một chiến ở Đàng Trong, một ở Đàng Ngoài", "Một có chúa Nguyễn, một có vua Lê"], correct: 0 },
+        { text: "Nếu không có chiến thắng Bạch Đằng năm 938, cục diện chính trị Việt Nam thay đổi ra sao?", options: ["Tiếp tục chịu ách đô hộ của phong kiến phương Bắc", "Sẽ có một cuộc khởi nghĩa khác giành độc lập", "Sẽ hình thành nhà nước phong kiến độc lập muộn hơn", "Sẽ bị nhà Nam Hán thôn tính hoàn toàn"], correct: 0 },
+        { text: "Cuộc khởi nghĩa Hai Bà Trưng bùng nổ vào năm nào?", options: ["40", "42", "43", "248"], correct: 0 },
+        { text: "Ai là người lãnh đạo cuộc khởi nghĩa Lam Sơn từ năm 1418?", options: ["Nguyễn Trãi", "Lê Lợi", "Lê Lai", "Nguyễn Chích"], correct: 1 },
+        { text: "Bà Triệu phát biểu câu nói nổi tiếng 'Tôi muốn cưỡi cơn gió mạnh…' ở địa danh nào?", options: ["Hát Môn", "Núi Nưa", "Lam Sơn", "Đường Lâm"], correct: 1 },
+        { text: "Nước Vạn Xuân được thành lập vào năm nào?", options: ["542", "544", "545", "550"], correct: 1 },
+        { text: "Khởi nghĩa Phùng Hưng diễn ra trong thời kỳ đô hộ của nhà nào?", options: ["Nhà Hán", "Nhà Lương", "Nhà Tùy", "Nhà Đường"], correct: 3 },
+        { text: "Trận đánh nào tiêu diệt viện binh 15 vạn quân Minh, quyết định thắng lợi của khởi nghĩa Lam Sơn?", options: ["Tốt Động – Chúc Động", "Chi Lăng – Xương Giang", "Chương Dương – Hàm Tử", "Đông Bộ Đầu – Bạch Đằng"], correct: 1 },
+        { text: "Sau khi lật đổ chúa Nguyễn (1777), lực lượng nào còn lại của chúa Nguyễn chạy thoát?", options: ["Nguyễn Nhạc", "Nguyễn Huệ", "Nguyễn Lữ", "Nguyễn Ánh"], correct: 3 },
+        { text: "Vua Lê Chiêu Thống đã cầu viện quân nào để chống lại phong trào Tây Sơn?", options: ["Quân Xiêm", "Quân Thanh", "Quân Mãn Thanh", "Quân Minh"], correct: 1 },
+        { text: "Quang Trung đóng đô ở đâu sau khi đánh bại quân Thanh?", options: ["Thăng Long", "Phú Xuân (Huế)", "Tây Sơn", "Hoa Lư"], correct: 1 },
+        { text: "Khởi nghĩa Hai Bà Trưng thất bại vào năm nào?", options: ["40", "42", "43", "248"], correct: 2 },
+        { text: "Tại sao cuộc khởi nghĩa Hai Bà Trưng được xem là cuộc khởi nghĩa lớn đầu tiên trong thời Bắc thuộc?", options: ["Vì có quy mô lớn nhất", "Vì giành được thắng lợi nhanh nhất", "Vì có sự lãnh đạo của phụ nữ", "Vì mở đầu truyền thống đấu tranh giành độc lập, khẳng định ý chí dân tộc"], correct: 3 },
+        { text: "Điểm chung về bối cảnh của các cuộc khởi nghĩa thời Bắc thuộc (Hai Bà Trưng, Bà Triệu, Lý Bí, Phùng Hưng) là gì?", options: ["Đều diễn ra khi chính quyền đô hộ suy yếu", "Đều do ách áp bức, bóc lột tàn bạo của phong kiến phương Bắc", "Đều có sự tham gia của tầng lớp quý tộc", "Đều nổ ra ở đồng bằng Bắc Bộ"], correct: 1 },
+        { text: "Sự thất bại của các cuộc khởi nghĩa thời Bắc thuộc để lại bài học kinh nghiệm lớn nhất cho các cuộc kháng chiến sau này là gì?", options: ["Cần có sự lãnh đạo thống nhất", "Cần xây dựng lực lượng quân sự mạnh", "Cần giành và giữ được chính quyền lâu dài", "Cần tập hợp sức mạnh toàn dân và có chiến lược phù hợp"], correct: 3 },
+        { text: "Nếu Lý Bí không lên ngôi vua và đặt tên nước là Vạn Xuân, ý nghĩa chính trị của cuộc khởi nghĩa sẽ thay đổi như thế nào?", options: ["Không khẳng định được vị thế độc lập", "Không thể thu hút được nhân dân", "Không thể kháng chiến lâu dài", "Không thể xây dựng được căn cứ vững chắc"], correct: 0 },
+        { text: "Tại sao nghĩa quân Lam Sơn chuyển hướng tấn công vào Nghệ An theo kế sách của Nguyễn Chích?", options: ["Vì Nghệ An có địa thế hiểm trở", "Vì Nghệ An là vùng đất trù phú, đông dân", "Vì Nghệ An là vùng đất có truyền thống đấu tranh mạnh", "Vì từ Nghệ An có thể phát triển lực lượng, làm bàn đạp tiến ra Bắc"], correct: 3 },
+        { text: "Lý do nào khiến Nguyễn Huệ quyết định tiến quân ra Bắc lật đổ chúa Trịnh năm 1786?", options: ["Đáp ứng yêu cầu thống nhất đất nước", "Nghe theo lời khuyên của các tướng sĩ", "Tranh thủ cơ hội chúa Trịnh suy yếu", "Nhận được sự cầu viện của vua Lê"], correct: 0 },
+        { text: "Phong trào Tây Sơn có điểm khác biệt cơ bản so với các cuộc khởi nghĩa nông dân trước đó là gì?", options: ["Quy mô lớn hơn", "Thời gian tồn tại dài hơn", "Không chỉ đấu tranh chống cường quyền mà còn đánh đuổi ngoại xâm, thống nhất đất nước", "Do ba anh em lãnh đạo"], correct: 2 },
+        { text: "Nếu không có trận Chi Lăng – Xương Giang (1427), cục diện cuộc khởi nghĩa Lam Sơn sẽ ra sao?", options: ["Nghĩa quân vẫn giành thắng lợi nhưng chậm hơn", "Quân Minh có thể tổ chức phản công chiếm lại", "Có thể phải kéo dài thêm vài năm", "Lê Lợi phải chấp nhận hòa hoãn"], correct: 1 },
+        { text: "Vai trò của Nguyễn Trãi trong khởi nghĩa Lam Sơn được đánh giá như thế nào?", options: ["Là người chỉ huy quân sự xuất sắc", "Là người đề ra đường lối kháng chiến đúng đắn", "Là người có công lớn trong ngoại giao và tư tưởng, góp phần quan trọng vào thắng lợi", "Là người trực tiếp lãnh đạo các trận đánh lớn"], correct: 2 },
+        { text: "Tại sao sau khi Quang Trung mất (1792), triều Tây Sơn nhanh chóng suy yếu?", options: ["Do nội bộ mâu thuẫn, tranh giành quyền lực", "Do Nguyễn Ánh mạnh lên", "Do quân Xiêm tiếp tục xâm lược", "Do không có người kế thừa xứng đáng"], correct: 0 }
+    ];
+
+    // Phần 2: Đúng/Sai - 4 câu (mỗi câu 4 ý)
+    const tfRaw = [
+        { statements: ["Ngô Quyền đóng cọc sắt trên sông Bạch Đằng.", "Ngô Quyền lợi dụng thủy triều để che giấu bãi cọc.", "Trận Bạch Đằng diễn ra vào năm 939.", "Chiến thắng Bạch Đằng chấm dứt hơn 1000 năm Bắc thuộc."], corrects: [false, true, false, true] },
+        { statements: ["Nhà Trần thực hiện kế sách 'vườn không nhà trống' trong cả ba lần kháng chiến chống Mông – Nguyên.", "Ngột Lương Hợp Thai chỉ huy quân Nguyên xâm lược năm 1285.", "Kế sách 'vườn không nhà trống' nhằm bảo toàn lực lượng.", "Quân Trần giành thắng lợi ở Đông Bộ Đầu năm 1258."], corrects: [true, false, true, true] },
+        { statements: ["Trận Rạch Gầm – Xoài Mút diễn ra năm 1789.", "Nguyễn Huệ đánh tan quân Xiêm năm 1785.", "Chiến thắng Ngọc Hồi – Đống Đa đánh tan quân Thanh xâm lược.", "Quang Trung lên ngôi sau chiến thắng Rạch Gầm – Xoài Mút."], corrects: [false, true, true, false] },
+        { statements: ["Hai Bà Trưng hi sinh năm 42.", "Mã Viện là tướng nhà Đông Hán đàn áp khởi nghĩa.", "Khởi nghĩa Hai Bà Trưng là cuộc khởi nghĩa lớn đầu tiên thời Bắc thuộc.", "Tô Định là người trực tiếp chỉ huy đàn áp khởi nghĩa Hai Bà Trưng."], corrects: [false, true, true, false] }
+    ];
+
+    // Tạo mảng tổng hợp và xáo trộn
+    let allQuestions = [];
+    mcqList.forEach((q, idx) => { allQuestions.push({ type: "mcq", data: q, id: idx }); });
+    tfRaw.forEach((tf, idx) => { allQuestions.push({ type: "tf", data: tf, id: idx }); });
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    let shuffledQuestions = shuffleArray([...allQuestions]);
+    let currentQIndex = 0;
+    let waitingForNext = false;
+
+    // Hàm xáo thứ tự ý đúng/sai
+    function shuffleTFItems(statements, corrects) {
+        const items = statements.map((stmt, i) => ({ stmt, correct: corrects[i] }));
+        for (let i = items.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [items[i], items[j]] = [items[j], items[i]];
+        }
+        return { shuffledStmts: items.map(it => it.stmt), shuffledCorrs: items.map(it => it.correct) };
+    }
+
+    // Biến lưu trạng thái cho câu đúng/sai hiện tại (đã trả lời đúng những ý nào)
+    let currentTFAnswered = [false, false, false, false];
+    let currentTFShuffled = null;
+
+    function renderCurrent() {
+        if (waitingForNext) return;
+        if (currentQIndex >= shuffledQuestions.length) {
+            document.getElementById("dynamicContent").innerHTML = `
+                <div style="text-align:center; padding: 30px;">
+                    <h2>🏆 HOÀN THÀNH!</h2>
+                    <p>Bạn đã trả lời đúng tất cả ${shuffledQuestions.length} câu hỏi.</p>
+                    <button class="restart-btn" id="resetAllBtn">🔄 Làm lại từ đầu</button>
+                </div>
+            `;
+            const resetBtn = document.getElementById("resetAllBtn");
+            if (resetBtn) resetBtn.onclick = () => { resetAndShuffle(); };
+            return;
+        }
+
+        const q = shuffledQuestions[currentQIndex];
+        const total = shuffledQuestions.length;
+        const num = currentQIndex + 1;
+        const container = document.getElementById("dynamicContent");
+
+        if (q.type === "mcq") {
+            const mcq = q.data;
+            let optsHtml = "";
+            mcq.options.forEach((opt, idx) => {
+                optsHtml += `
+                    <div class="option-btn" data-opt-index="${idx}">
+                        <span class="prefix">${String.fromCharCode(65+idx)}</span>
+                        <span>${opt}</span>
+                        <span class="feedback-badge" id="fb-${idx}" style="margin-left:auto;"></span>
+                    </div>
+                `;
+            });
+            container.innerHTML = `
+                <div class="counter">📌 Câu ${num}/${total} (Trắc nghiệm)</div>
+                <div class="question-text">${mcq.text}</div>
+                <div class="options-area" id="optionsArea">
+                    ${optsHtml}
+                </div>
+                <div class="progress-info">✅ Chọn đáp án đúng → tự động sang câu tiếp</div>
+            `;
+            const optDivs = document.querySelectorAll(".option-btn");
+            optDivs.forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    if (waitingForNext) return;
+                    const selected = parseInt(btn.dataset.optIndex);
+                    const isCorrect = (selected === mcq.correct);
+                    const fbSpan = document.getElementById(`fb-${selected}`);
+                    if (!isCorrect) {
+                        if (fbSpan) {
+                            fbSpan.innerText = "❌ Sai!";
+                            fbSpan.style.color = "#c0392b";
+                            setTimeout(() => {
+                                if (fbSpan) fbSpan.innerText = "";
+                            }, 600);
+                        }
+                    } else {
+                        if (fbSpan) {
+                            fbSpan.innerText = "✅ Đúng!";
+                            fbSpan.style.color = "#2e7d32";
+                        }
+                        waitingForNext = true;
+                        setTimeout(() => {
+                            currentQIndex++;
+                            waitingForNext = false;
+                            renderCurrent();
+                        }, 500);
+                    }
+                });
+            });
+        } 
+        else if (q.type === "tf") {
+            const tfData = q.data;
+            // Nếu chưa có shuffled cho câu này thì tạo mới
+            if (!currentTFShuffled || currentTFShuffled.questionId !== q.id) {
+                const { shuffledStmts, shuffledCorrs } = shuffleTFItems(tfData.statements, tfData.corrects);
+                currentTFShuffled = {
+                    questionId: q.id,
+                    statements: shuffledStmts,
+                    corrects: shuffledCorrs
+                };
+                currentTFAnswered = [false, false, false, false];
+            }
+            
+            let tfHtml = `<div class="tf-group" id="tfGroup">`;
+            for (let i = 0; i < currentTFShuffled.statements.length; i++) {
+                const isAnswered = currentTFAnswered[i];
+                const isCorrectAnswer = currentTFShuffled.corrects[i];
+                const statusText = isAnswered ? (isCorrectAnswer ? "✅ Đã đúng" : "") : "";
+                tfHtml += `
+                    <div class="tf-item" data-tf-idx="${i}">
+                        <span class="tf-letter">${String.fromCharCode(97+i)}.</span>
+                        <span class="tf-statement">${currentTFShuffled.statements[i]}</span>
+                        <div class="tf-buttons">
+                            <button class="tf-true-btn" data-tf-idx="${i}" data-choice="true" ${isAnswered ? 'disabled' : ''}>Đ (Đúng)</button>
+                            <button class="tf-false-btn" data-tf-idx="${i}" data-choice="false" ${isAnswered ? 'disabled' : ''}>S (Sai)</button>
+                        </div>
+                        <span class="tf-status ${isAnswered && isCorrectAnswer ? 'correct' : ''}" id="tf-status-${i}">${isAnswered ? (isCorrectAnswer ? "✓ Đúng" : "") : ""}</span>
+                    </div>
+                `;
+            }
+            const allAnswered = currentTFAnswered.every(v => v === true);
+            tfHtml += `</div>`;
+            tfHtml += `<div class="progress-info">📌 Trả lời đúng cả 4 ý để sang câu tiếp. Đã đúng: ${currentTFAnswered.filter(v=>v===true).length}/4</div>`;
+            container.innerHTML = `
+                <div class="counter">📌 Câu ${num}/${total} (Đúng/Sai - 4 ý)</div>
+                <div class="question-text">❓ Xác định tính Đúng/Sai cho từng nhận định:</div>
+                ${tfHtml}
+            `;
+            
+            // Gắn sự kiện cho các nút Đ/S
+            const trueBtns = document.querySelectorAll(".tf-true-btn");
+            const falseBtns = document.querySelectorAll(".tf-false-btn");
+            
+            const handleTFChoice = (idx, userChoiceIsTrue) => {
+                if (waitingForNext) return;
+                if (currentTFAnswered[idx]) return; // đã trả lời đúng rồi
+                
+                const correctAnswer = currentTFShuffled.corrects[idx];
+                const isCorrect = (userChoiceIsTrue === correctAnswer);
+                const statusSpan = document.getElementById(`tf-status-${idx}`);
+                
+                if (!isCorrect) {
+                    // Sai: hiển thị báo sai, không đánh dấu đã trả lời, vẫn cho chọn lại
+                    if (statusSpan) {
+                        statusSpan.innerText = "❌ Sai! Chọn lại";
+                        statusSpan.className = "tf-status wrong";
+                        setTimeout(() => {
+                            if (statusSpan && statusSpan.innerText === "❌ Sai! Chọn lại") {
+                                statusSpan.innerText = "";
+                                statusSpan.className = "tf-status";
+                            }
+                        }, 800);
+                    }
+                    // Không chuyển câu, không đánh dấu đã trả lời
+                    return;
+                }
+                
+                // Đúng
+                currentTFAnswered[idx] = true;
+                if (statusSpan) {
+                    statusSpan.innerText = "✓ Đúng";
+                    statusSpan.className = "tf-status correct";
+                }
+                // Vô hiệu hóa nút của ý này
+                const targetTrueBtn = document.querySelector(`.tf-true-btn[data-tf-idx="${idx}"]`);
+                const targetFalseBtn = document.querySelector(`.tf-false-btn[data-tf-idx="${idx}"]`);
+                if (targetTrueBtn) targetTrueBtn.disabled = true;
+                if (targetFalseBtn) targetFalseBtn.disabled = true;
+                
+                // Kiểm tra nếu cả 4 ý đều đúng thì chuyển câu
+                const allNowAnswered = currentTFAnswered.every(v => v === true);
+                if (allNowAnswered) {
+                    waitingForNext = true;
+                    setTimeout(() => {
+                        currentQIndex++;
+                        currentTFAnswered = [false, false, false, false];
+                        currentTFShuffled = null;
+                        waitingForNext = false;
+                        renderCurrent();
+                    }, 500);
+                } else {
+                    // Cập nhật lại progress
+                    const progressDiv = document.querySelector(".progress-info");
+                    if (progressDiv) {
+                        progressDiv.innerHTML = `📌 Trả lời đúng cả 4 ý để sang câu tiếp. Đã đúng: ${currentTFAnswered.filter(v=>v===true).length}/4`;
+                    }
+                }
+            };
+            
+            trueBtns.forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.tfIdx);
+                    handleTFChoice(idx, true);
+                });
+            });
+            falseBtns.forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.tfIdx);
+                    handleTFChoice(idx, false);
+                });
+            });
+        }
+    }
+    
+    function resetAndShuffle() {
+        waitingForNext = false;
+        currentTFAnswered = [false, false, false, false];
+        currentTFShuffled = null;
+        shuffledQuestions = shuffleArray([...allQuestions]);
+        currentQIndex = 0;
+        renderCurrent();
+    }
+    
+    renderCurrent();
+</script>
+</body>
+</html>
